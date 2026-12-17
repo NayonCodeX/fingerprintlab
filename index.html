@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FingerprintLab — Browser Fingerprint &amp; Privacy Checker | NayonCodeX</title>
+<meta name="description" content="FingerprintLab shows what websites can learn from your own browser — canvas fingerprint, WebGL, fonts, screen, timezone and more. 100% local, nothing is sent anywhere. Free PWA by Nayon Ahamed (NayonCodeX).">
+<meta name="keywords" content="FingerprintLab, browser fingerprint, canvas fingerprint, WebGL fingerprint, privacy checker, browser tracking, Nayon Ahamed, NayonCodeX">
+<meta name="author" content="Nayon Ahamed (NayonCodeX)">
+<meta name="theme-color" content="#0b0618">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FingerprintLab — Browser Fingerprint &amp; Privacy Checker">
+<meta property="og:description" content="See what websites can learn from your own browser. Everything is computed locally — nothing is sent anywhere.">
+<meta property="og:url" content="https://nayoncodex.github.io/fingerprintlab/">
+<link rel="canonical" href="https://nayoncodex.github.io/fingerprintlab/">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#0b0618; --bg2:#120a2a; --card:rgba(255,255,255,.045); --card2:rgba(255,255,255,.07);
+  --border:rgba(167,139,250,.22); --text:#f3f0ff; --muted:#b9b0d9; --dim:#8b81b8;
+  --purple:#a855f7; --violet:#7c3aed; --cyan:#22d3ee; --green:#34d399; --amber:#fbbf24; --red:#fb7185;
+  --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;
+  background:radial-gradient(900px 500px at 85% -5%,rgba(168,85,247,.28),transparent 60%),
+             radial-gradient(800px 500px at -10% 25%,rgba(34,211,238,.16),transparent 60%),
+             linear-gradient(180deg,var(--bg2),var(--bg) 320px);
+  color:var(--text);min-height:100vh;padding-bottom:96px}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 8px}
+header.top{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+.logo{width:52px;height:52px;flex:0 0 52px;border-radius:15px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--violet),var(--purple) 55%,var(--cyan));
+  box-shadow:0 8px 26px rgba(168,85,247,.45)}
+.logo svg{width:32px;height:32px}
+h1{font-size:26px;margin:0;letter-spacing:.2px;line-height:1.15}
+h1 .grad{background:linear-gradient(90deg,#c084fc,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{color:var(--muted);font-size:13.5px;margin-top:3px;line-height:1.45}
+.langbtn{margin-left:auto;flex:0 0 auto;background:var(--card2);color:var(--text);border:1px solid var(--border);
+  border-radius:999px;padding:9px 15px;font-size:14px;font-weight:700;cursor:pointer}
+.langbtn:active{transform:scale(.97)}
+.local-note{display:flex;gap:10px;align-items:flex-start;background:linear-gradient(135deg,rgba(52,211,153,.14),rgba(34,211,238,.10));
+  border:1px solid rgba(52,211,153,.4);border-radius:var(--radius);padding:13px 15px;font-size:14px;line-height:1.6}
+.local-note b{color:var(--green)}
+.local-note .lock{font-size:20px;line-height:1.2}
+.actions{display:flex;gap:10px;margin:14px 0 4px;flex-wrap:wrap}
+.btn{flex:1 1 150px;border:0;border-radius:14px;padding:14px 12px;font-size:15px;font-weight:800;cursor:pointer;color:#fff;
+  background:linear-gradient(90deg,var(--violet),var(--purple));box-shadow:0 8px 22px rgba(124,58,237,.4)}
+.btn.secondary{background:var(--card2);border:1px solid var(--border);box-shadow:none;color:var(--text)}
+.btn:active{transform:scale(.98)}
+.updated{color:var(--dim);font-size:12.5px;margin:8px 2px 0}
+section.page{display:none;animation:fade .25s ease}
+section.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2.sec{font-size:19px;margin:22px 2px 4px}
+p.sub{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 2px 12px}
+.group{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:6px 16px 12px;margin:14px 0;
+  backdrop-filter:blur(6px)}
+.group h3{font-size:16px;margin:14px 0 4px;display:flex;align-items:center;gap:9px}
+.group h3 .gic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(135deg,rgba(168,85,247,.35),rgba(34,211,238,.25));border:1px solid var(--border)}
+.item{padding:11px 0;border-top:1px dashed rgba(167,139,250,.16)}
+.item:first-of-type{border-top:0}
+.item .label{font-size:13px;color:var(--cyan);font-weight:700;letter-spacing:.2px}
+.item .value{font-size:15.5px;font-weight:650;margin-top:3px;word-break:break-word;line-height:1.5}
+.item .value.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;font-weight:600}
+.item .value.na{color:var(--amber);font-weight:600}
+.item .why{color:var(--muted);font-size:13px;line-height:1.65;margin-top:5px}
+.item .why b{color:#d8ccff}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800;vertical-align:1px}
+.pill.ok{background:rgba(52,211,153,.16);color:var(--green);border:1px solid rgba(52,211,153,.45)}
+.pill.warn{background:rgba(251,191,36,.14);color:var(--amber);border:1px solid rgba(251,191,36,.45)}
+.pill.bad{background:rgba(251,113,133,.14);color:var(--red);border:1px solid rgba(251,113,133,.45)}
+.pill.info{background:rgba(34,211,238,.13);color:var(--cyan);border:1px solid rgba(34,211,238,.4)}
+.score-card{background:linear-gradient(160deg,rgba(124,58,237,.30),rgba(34,211,238,.12));border:1px solid var(--border);
+  border-radius:22px;padding:22px 18px;text-align:center;margin-top:16px}
+.ring{width:168px;height:168px;margin:4px auto 8px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .num b{font-size:46px;line-height:1}
+.ring .num span{color:var(--muted);font-size:12.5px;margin-top:4px}
+.score-label{font-size:18px;font-weight:850}
+.score-note{color:var(--muted);font-size:13.5px;line-height:1.7;margin:10px auto 0;max-width:560px;text-align:left}
+.bar-row{margin:12px 0}
+.bar-row .bl{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);margin-bottom:5px}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--purple),var(--cyan));transition:width .6s ease}
+.guide-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin:12px 0}
+.guide-card h3{margin:0 0 8px;font-size:16.5px}
+.guide-card p,.guide-card li{color:var(--muted);font-size:14px;line-height:1.75}
+.guide-card p{margin:6px 0}
+.guide-card ul{margin:6px 0;padding-left:20px}
+.guide-card b{color:var(--text)}
+.about-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin:14px 0;text-align:center}
+.about-card .logo{margin:2px auto 12px;width:64px;height:64px;flex:none}
+.about-card h3{margin:0 0 4px;font-size:20px}
+.about-card p{color:var(--muted);font-size:14px;line-height:1.75;margin:6px 0}
+.credit{margin-top:14px;border-top:1px dashed rgba(167,139,250,.2);padding-top:14px;font-size:14.5px;line-height:2}
+.credit a{color:var(--cyan);text-decoration:none;font-weight:750;word-break:break-all}
+footer{text-align:center;color:var(--dim);font-size:12.5px;padding:22px 10px 6px;line-height:1.8}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:50;
+  background:rgba(13,7,32,.92);backdrop-filter:blur(14px);border-top:1px solid var(--border);
+  padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav.bottom .row{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+nav.bottom button{background:transparent;border:0;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;
+  padding:8px 2px;border-radius:13px;line-height:1.35}
+nav.bottom button .nic{display:block;font-size:20px;margin-bottom:2px}
+nav.bottom button.active{color:#fff;background:linear-gradient(135deg,rgba(124,58,237,.75),rgba(168,85,247,.55));
+  box-shadow:0 6px 18px rgba(124,58,237,.4)}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(16px);z-index:60;opacity:0;pointer-events:none;
+  background:#1d1140;border:1px solid var(--border);color:var(--text);padding:12px 18px;border-radius:14px;font-size:14px;font-weight:700;
+  box-shadow:0 14px 34px rgba(0,0,0,.5);transition:.25s;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media(min-width:640px){h1{font-size:30px}.wrap{padding:24px 20px 8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round">
+        <path d="M32 8a24 24 0 0 1 24 24c0 9-2 17-5 24"/>
+        <path d="M32 16a16 16 0 0 1 16 16c0 10-2 19-6 26"/>
+        <path d="M32 24a8 8 0 0 1 8 8c0 11-2 20-6 26"/>
+        <path d="M32 32v10c0 6-1 11-3 16"/>
+        <path d="M8 32a24 24 0 0 1 24-24"/>
+        <path d="M13 50c-3-6-5-12-5-18"/>
+        <path d="M21 58c-3-8-5-17-5-26a16 16 0 0 1 16-16"/>
+        <path d="M27 58c-2-8-3-17-3-26a8 8 0 0 1 8-8"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Fingerprint<span class="grad">Lab</span></h1>
+      <div class="tagline" id="tagline"></div>
+    </div>
+    <button class="langbtn" id="langBtn" type="button">EN</button>
+  </header>
+
+  <div class="local-note"><span class="lock">🔒</span><span id="localNote"></span></div>
+
+  <div class="actions">
+    <button class="btn" id="refreshBtn" type="button"></button>
+    <button class="btn secondary" id="copyBtn" type="button"></button>
+  </div>
+  <p class="updated" id="updatedAt"></p>
+
+  <section class="page active" id="page-fingerprint">
+    <h2 class="sec" id="fpTitle"></h2>
+    <p class="sub" id="fpSub"></p>
+    <div id="fpGroups"></div>
+  </section>
+
+  <section class="page" id="page-score">
+    <h2 class="sec" id="scoreTitle"></h2>
+    <p class="sub" id="scoreSub"></p>
+    <div class="score-card">
+      <div class="ring">
+        <svg width="168" height="168" viewBox="0 0 168 168">
+          <circle cx="84" cy="84" r="72" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="14"/>
+          <circle id="scoreArc" cx="84" cy="84" r="72" fill="none" stroke="url(#sg)" stroke-width="14"
+                  stroke-linecap="round" stroke-dasharray="452.4" stroke-dashoffset="452.4"/>
+          <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#a855f7"/><stop offset="1" stop-color="#22d3ee"/>
+          </linearGradient></defs>
+        </svg>
+        <div class="num"><b id="scoreNum">–</b><span id="scoreOutOf"></span></div>
+      </div>
+      <div class="score-label" id="scoreLabel"></div>
+      <p class="score-note" id="scoreNote"></p>
+    </div>
+    <div class="group">
+      <h3><span class="gic">📊</span><span id="breakdownTitle"></span></h3>
+      <div id="scoreBars"></div>
+      <p class="sub" id="breakdownNote" style="margin-top:10px"></p>
+    </div>
+  </section>
+
+  <section class="page" id="page-guide">
+    <h2 class="sec" id="guideTitle"></h2>
+    <p class="sub" id="guideSub"></p>
+    <div id="guideCards"></div>
+  </section>
+
+  <section class="page" id="page-about">
+    <h2 class="sec" id="aboutTitle"></h2>
+    <div class="about-card">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round">
+          <path d="M32 8a24 24 0 0 1 24 24c0 9-2 17-5 24"/>
+          <path d="M32 16a16 16 0 0 1 16 16c0 10-2 19-6 26"/>
+          <path d="M32 24a8 8 0 0 1 8 8c0 11-2 20-6 26"/>
+          <path d="M32 32v10c0 6-1 11-3 16"/>
+          <path d="M8 32a24 24 0 0 1 24-24"/>
+          <path d="M13 50c-3-6-5-12-5-18"/>
+          <path d="M21 58c-3-8-5-17-5-26a16 16 0 0 1 16-16"/>
+          <path d="M27 58c-2-8-3-17-3-26a8 8 0 0 1 8-8"/>
+        </svg>
+      </div>
+      <h3>FingerprintLab</h3>
+      <p id="aboutText"></p>
+      <div class="credit" id="creditBox"></div>
+    </div>
+    <div class="guide-card"><h3 id="installTitle"></h3><p id="installText"></p></div>
+  </section>
+
+  <footer>
+    <span id="footerText"></span><br>
+    FingerprintLab <b>v1.0.0</b> · NayonCodeX
+  </footer>
+</div>
+
+<nav class="bottom"><div class="row">
+  <button type="button" data-page="fingerprint" class="active"><span class="nic">🖐️</span><span data-nav="fingerprint"></span></button>
+  <button type="button" data-page="score"><span class="nic">🎯</span><span data-nav="score"></span></button>
+  <button type="button" data-page="guide"><span class="nic">🛡️</span><span data-nav="guide"></span></button>
+  <button type="button" data-page="about"><span class="nic">ℹ️</span><span data-nav="about"></span></button>
+</div></nav>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+var VERSION = "v1.0.0";
+var lang = "bn";
+try { var savedLang = localStorage.getItem("fingerprintlab-lang"); if (savedLang === "en" || savedLang === "bn") lang = savedLang; } catch (e) {}
+var lastData = null;   /* {items:[], score:{}, collectedAt:Date} */
+
+var T = {
+  bn: {
+    tagline: "ওয়েবসাইট আপনার ব্রাউজার থেকে যা যা জানতে পারে — নিজেই দেখুন",
+    localNote: "<b>১০০% লোকাল:</b> সব তথ্য আপনার নিজের ব্রাউজারেই হিসাব হয়। কোনো তথ্য কোথাও পাঠানো হয় না, কোনো সার্ভার নেই, কোনো ট্র্যাকিং নেই।",
+    refresh: "🔄 আবার পরীক্ষা করুন", copy: "📋 আমার রিপোর্ট কপি করুন",
+    copied: "✅ রিপোর্ট কপি হয়েছে", copyFail: "❌ কপি করা যায়নি — ব্রাউজার অনুমতি দেয়নি",
+    updated: "সর্বশেষ পরীক্ষা: ",
+    nav: { fingerprint: "আমার ফিঙ্গারপ্রিন্ট", score: "স্কোর", guide: "গাইড", about: "সম্পর্কে" },
+    fpTitle: "🖐️ আমার ব্রাউজার ফিঙ্গারপ্রিন্ট",
+    fpSub: "নিচের প্রতিটি তথ্য যেকোনো ওয়েবসাইট আপনার অনুমতি ছাড়াই আপনার ব্রাউজার থেকে পড়তে পারে। প্রতিটির নিচে লেখা আছে — ওয়েবসাইট কেন এটা দেখতে পারে আর ঝুঁকি কী। যেটা এই ব্রাউজারে পাওয়া যায়নি, সেখানে সৎভাবে “পাওয়া যায়নি” লেখা হয়েছে — কোনো মান বানানো হয়নি।",
+    scoreTitle: "🎯 ইউনিকনেস স্কোর (আনুমানিক)",
+    scoreSub: "আপনার ব্রাউজার অন্য সবার থেকে কতটা আলাদা করে চেনা যেতে পারে — তার একটা আনুমানিক ধারণা।",
+    scoreOutOf: "/ ১০০ (আনুমানিক)",
+    scoreNote: "⚠️ <b>সৎ কথা:</b> এই স্কোর শুধুই একটি <b>আনুমানিক হিসাব</b> — আপনার ব্রাউজারে কতগুলো শনাক্তকারী তথ্য পাওয়া গেছে তার উপর ভিত্তি করে। আসল ইউনিকনেস মাপতে হলে লাখো মানুষের তথ্যের সাথে তুলনা লাগে, যা এই অ্যাপ করে না (কোনো তথ্যই বাইরে পাঠানো হয় না)। তাই সংখ্যাটিকে ধারণা হিসেবে নিন, প্রমাণ হিসেবে নয়। স্কোর বেশি মানেই বিপদ নয় — তবে ট্র্যাকারদের জন্য আপনাকে আলাদা করে চেনা সহজ হতে পারে।",
+    breakdownTitle: "কোন অংশ কতটা অবদান রাখছে",
+    breakdownNote: "ক্যানভাস + WebGL + ফন্ট সাধারণত সবচেয়ে শক্তিশালী শনাক্তকারী, কারণ এগুলো ডিভাইসভেদে সূক্ষ্মভাবে বদলায়।",
+    guideTitle: "🛡️ ট্র্যাকিং কমানোর গাইড",
+    guideSub: "ফিঙ্গারপ্রিন্ট পুরোপুরি লুকানো কঠিন, কিন্তু নিচের অভ্যাসগুলো ট্র্যাকিং অনেকটাই কমিয়ে দেয়।",
+    aboutTitle: "ℹ️ সম্পর্কে",
+    aboutText: "FingerprintLab একটি ফ্রি, শিক্ষামূলক প্রাইভেসি টুল। এটি দেখায় যেকোনো ওয়েবসাইট আপনার নিজের ব্রাউজার থেকে কী কী তথ্য পড়তে পারে — ক্যানভাস ফিঙ্গারপ্রিন্ট, WebGL, ফন্ট, স্ক্রিন, টাইমজোনসহ আরও অনেক কিছু। সব হিসাব আপনার ডিভাইসেই হয়; কোনো তথ্য কোথাও পাঠানো হয় না।",
+    installTitle: "📱 ফোনে ইনস্টল করুন",
+    installText: "ব্রাউজারের মেনু (⋮) থেকে “Add to Home screen” / “Install app” চাপলেই FingerprintLab অ্যাপের মতো ফোনে বসে যাবে এবং অফলাইনেও চলবে।",
+    footerText: "সব তথ্য আপনার ব্রাউজারেই থাকে — কোথাও পাঠানো হয় না।",
+    na: "পাওয়া যায়নি এই ব্রাউজারে",
+    whyLabel: "কেন / ঝুঁকি:",
+    scoreLabels: ["কম ইউনিক — অনেকের মতোই", "মাঝারি ইউনিক", "বেশ ইউনিক", "খুবই ইউনিক — সহজে আলাদা করা যায়"],
+    groups: {
+      device: "ডিভাইস ও ব্রাউজার", display: "স্ক্রিন ও ডিসপ্লে", locale: "ভাষা ও সময়",
+      hardware: "হার্ডওয়্যার", graphics: "গ্রাফিক্স ও ফন্ট (শক্তিশালী শনাক্তকারী)",
+      network: "নেটওয়ার্ক ও ব্যাটারি", privacy: "প্রাইভেসি ও অনুমতি"
+    },
+    bars: { graphics: "গ্রাফিক্স ও ফন্ট", device: "ডিভাইস ও স্ক্রিন", locale: "ভাষা ও টাইমজোন", hardware: "হার্ডওয়্যার", other: "নেটওয়ার্ক, ব্যাটারি ও অন্যান্য" },
+    reportTitle: "FingerprintLab রিপোর্ট (" + VERSION + ")",
+    reportLocal: "সব তথ্য লোকালি হিসাব করা — কোথাও পাঠানো হয়নি।",
+    reportScore: "ইউনিকনেস স্কোর (আনুমানিক): "
+  },
+  en: {
+    tagline: "See what websites can learn from your own browser",
+    localNote: "<b>100% local:</b> everything is computed inside your own browser. Nothing is sent anywhere — there is no server and no tracking.",
+    refresh: "🔄 Run the check again", copy: "📋 Copy my report",
+    copied: "✅ Report copied", copyFail: "❌ Could not copy — the browser refused",
+    updated: "Last checked: ",
+    nav: { fingerprint: "My Fingerprint", score: "Score", guide: "Guide", about: "About" },
+    fpTitle: "🖐️ My browser fingerprint",
+    fpSub: "Every value below can be read by any website from your browser without asking you. Under each one: why a website can see it and what the risk is. Anything this browser does not expose is honestly marked “not available” — no value is ever invented.",
+    scoreTitle: "🎯 Uniqueness score (estimate)",
+    scoreSub: "A rough idea of how easily your browser could be singled out from everyone else's.",
+    scoreOutOf: "/ 100 (estimate)",
+    scoreNote: "⚠️ <b>Honest note:</b> this score is only an <b>estimate</b>, based on how many identifying signals your browser exposes. Real uniqueness can only be measured against data from millions of people, which this app does not do (nothing leaves your device). Treat the number as a hint, not proof. A high score is not danger by itself — but it can make you easier for trackers to single out.",
+    breakdownTitle: "What contributes how much",
+    breakdownNote: "Canvas + WebGL + fonts are usually the strongest identifiers, because they vary subtly from device to device.",
+    guideTitle: "🛡️ Guide: reduce tracking",
+    guideSub: "A fingerprint is hard to hide completely, but these habits cut tracking down a lot.",
+    aboutTitle: "ℹ️ About",
+    aboutText: "FingerprintLab is a free, educational privacy tool. It shows what any website can read from your own browser — canvas fingerprint, WebGL, fonts, screen, timezone and more. Everything is computed on your device; nothing is sent anywhere.",
+    installTitle: "📱 Install on your phone",
+    installText: "Tap “Add to Home screen” / “Install app” in your browser menu (⋮) and FingerprintLab installs like an app and works offline.",
+    footerText: "All data stays in your browser — nothing is sent anywhere.",
+    na: "Not available in this browser",
+    whyLabel: "Why / risk:",
+    scoreLabels: ["Low uniqueness — blends in", "Moderately unique", "Quite unique", "Very unique — easy to single out"],
+    groups: {
+      device: "Device & browser", display: "Screen & display", locale: "Language & time",
+      hardware: "Hardware", graphics: "Graphics & fonts (strong identifiers)",
+      network: "Network & battery", privacy: "Privacy & permissions"
+    },
+    bars: { graphics: "Graphics & fonts", device: "Device & screen", locale: "Language & timezone", hardware: "Hardware", other: "Network, battery & other" },
+    reportTitle: "FingerprintLab report (" + VERSION + ")",
+    reportLocal: "Computed locally — nothing was sent anywhere.",
+    reportScore: "Uniqueness score (estimate): "
+  }
+};
+
+var GUIDE = [
+  { icon: "⚙️",
+    bn: { h: "ব্রাউজার সেটিংস ঠিক করুন", b: "<ul><li><b>Third-party cookies বন্ধ করুন</b> — Chrome/Firefox-এর Privacy সেটিংসে “Block third-party cookies” চালু করুন। এতে এক সাইটের ট্র্যাকার অন্য সাইটে আপনাকে অনুসরণ করতে পারে না।</li><li><b>“Do Not Track” চালু রাখুন</b> — সব সাইট মানে না, তবু ক্ষতি নেই।</li><li>ব্রাউজার <b>আপডেট</b> রাখুন — নতুন সংস্করণে ফিঙ্গারপ্রিন্ট সুরক্ষা সাধারণত ভালো হয়।</li><li>Firefox / Brave-এর মতো ব্রাউজারে ফিঙ্গারপ্রিন্ট-বিরোধী সুরক্ষা বিল্ট-ইন থাকে।</li></ul>" },
+    en: { h: "Fix your browser settings", b: "<ul><li><b>Block third-party cookies</b> — turn on “Block third-party cookies” in Chrome/Firefox privacy settings so one site's tracker cannot follow you to another.</li><li><b>Turn on “Do Not Track”</b> — not every site honours it, but it costs nothing.</li><li>Keep your browser <b>updated</b> — newer versions usually have better fingerprinting protection.</li><li>Browsers like Firefox / Brave have anti-fingerprinting protection built in.</li></ul>" } },
+  { icon: "🕶️",
+    bn: { h: "Private / Incognito মোডের সীমা জানুন", b: "<p>Private মোড শুধু <b>আপনার ডিভাইসে</b> হিস্ট্রি ও কুকি জমা হতে দেয় না — কিন্তু <b>ওয়েবসাইট তখনো আপনার ফিঙ্গারপ্রিন্ট, IP ঠিকানা আর লগইন করা অ্যাকাউন্ট দেখতে পারে</b>। অর্থাৎ Private মোড মানেই অদৃশ্য হওয়া নয়; এটি মূলত একই ফোন ব্যবহারকারী অন্য কারও কাছ থেকে হিস্ট্রি লুকায়।</p>" },
+    en: { h: "Know the limits of Private / Incognito mode", b: "<p>Private mode only stops history and cookies being saved <b>on your device</b> — <b>websites can still see your fingerprint, your IP address and any account you log into</b>. Private mode does not make you invisible; it mainly hides history from other people using the same phone.</p>" } },
+  { icon: "🌐",
+    bn: { h: "VPN সম্পর্কে সৎ কথা", b: "<p>VPN আপনার <b>IP ঠিকানা ও অবস্থান</b> লুকায় — কিন্তু <b>ব্রাউজার ফিঙ্গারপ্রিন্ট লুকায় না</b>। ক্যানভাস, WebGL, ফন্ট, স্ক্রিন — এগুলো VPN চালু থাকলেও একই থাকে। তাই VPN + ভালো ব্রাউজার সেটিংস একসাথে কাজ করে, একা VPN যথেষ্ট নয়। আর ফ্রি VPN বেছে নেওয়ার আগে সাবধান — কেউ কেউ নিজেরাই আপনার ডেটা বিক্রি করে।</p>" },
+    en: { h: "The honest truth about VPNs", b: "<p>A VPN hides your <b>IP address and location</b> — but it does <b>not hide your browser fingerprint</b>. Canvas, WebGL, fonts and screen stay the same with a VPN on. A VPN plus good browser settings work together; a VPN alone is not enough. Be careful with free VPNs — some sell your data themselves.</p>" } },
+  { icon: "🔐",
+    bn: { h: "অনুমতি (Permission) দেওয়ার অভ্যাস", b: "<ul><li>ক্যামেরা, মাইক, লোকেশন, নোটিফিকেশন — <b>প্রয়োজন না হলে “Block”</b> করুন।</li><li>মাঝে মাঝে ব্রাউজারের Site settings-এ গিয়ে পুরনো অনুমতিগুলো পর্যালোচনা করুন।</li><li>কোনো সাইট অকারণে নোটিফিকেশন চাইলে সেটা সাধারণত বিজ্ঞাপন/স্প্যামের লক্ষণ।</li></ul>" },
+    en: { h: "Permission hygiene", b: "<ul><li>Camera, microphone, location, notifications — <b>choose “Block” unless you truly need it</b>.</li><li>Review old site permissions in your browser's site settings now and then.</li><li>A site begging for notifications for no reason is usually a sign of ads or spam.</li></ul>" } },
+  { icon: "🚫",
+    bn: { h: "বিজ্ঞাপন ও ট্র্যাকার ব্লকার", b: "<p>uBlock Origin-এর মতো বিশ্বস্ত <b>ad/tracker blocker</b> পরিচিত ট্র্যাকার স্ক্রিপ্টগুলো লোডই হতে দেয় না — ফলে তারা আপনার ফিঙ্গারপ্রিন্ট সংগ্রহের সুযোগই পায় না। তবে অচেনা “privacy” এক্সটেনশন সাবধানে বসান: খারাপ এক্সটেনশন নিজেই সব পেজ পড়তে পারে। কম এক্সটেনশন, বিশ্বস্ত এক্সটেনশন — এটাই নিয়ম।</p>" },
+    en: { h: "Ad & tracker blockers", b: "<p>A trusted <b>ad/tracker blocker</b> such as uBlock Origin stops known tracker scripts from loading at all — so they never get to collect your fingerprint. But be careful with unknown “privacy” extensions: a bad extension can read every page itself. Few extensions, trusted extensions — that is the rule.</p>" } },
+  { icon: "🧹",
+    bn: { h: "নিয়মিত পরিষ্কার ও সচেতনতা", b: "<ul><li>মাঝে মাঝে <b>কুকি ও সাইট ডেটা</b> মুছে ফেলুন (লগইন আবার করতে হতে পারে)।</li><li>সব জায়গায় একই অ্যাকাউন্টে লগইন থাকলে ফিঙ্গারপ্রিন্ট ছাড়াই আপনাকে চেনা যায় — দরকার না হলে লগআউট থাকুন।</li><li>মনে রাখুন: লক্ষ্য অদৃশ্য হওয়া নয়, <b>অপ্রয়োজনীয় ট্র্যাকিং কমানো</b>।</li></ul>" },
+    en: { h: "Regular clean-up & awareness", b: "<ul><li>Clear <b>cookies and site data</b> from time to time (you may need to log in again).</li><li>Staying logged into the same account everywhere identifies you even without a fingerprint — log out when you don't need it.</li><li>Remember: the goal is not invisibility, it is <b>less unnecessary tracking</b>.</li></ul>" } }
+];
+
+/* ---------- helpers ---------- */
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                  .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
+
+/* FNV-1a 32-bit + djb2, combined into a 16-hex-char hash. Deterministic. */
+function hashString(str) {
+  var h1 = 0x811c9dc5, h2 = 5381, i, c;
+  for (i = 0; i < str.length; i++) {
+    c = str.charCodeAt(i);
+    h1 ^= c; h1 = Math.imul(h1, 0x01000193) >>> 0;
+    h2 = ((h2 << 5) + h2 + c) >>> 0;
+  }
+  function hex(n) { var s = n.toString(16); while (s.length < 8) s = "0" + s; return s; }
+  return hex(h1) + hex(h2);
+}
+
+function canvasFingerprint() {
+  try {
+    var cv = document.createElement("canvas");
+    cv.width = 280; cv.height = 60;
+    var ctx = cv.getContext("2d");
+    if (!ctx) return null;
+    ctx.textBaseline = "top";
+    ctx.font = "16px Arial";
+    ctx.fillStyle = "#f60"; ctx.fillRect(120, 1, 62, 20);
+    ctx.fillStyle = "#069"; ctx.fillText("FingerprintLab — নমুনা 123", 2, 15);
+    ctx.fillStyle = "rgba(102,204,0,0.7)"; ctx.fillText("FingerprintLab — নমুনা 123", 4, 17);
+    var grad = ctx.createLinearGradient(0, 0, 280, 0);
+    grad.addColorStop(0, "#a855f7"); grad.addColorStop(1, "#22d3ee");
+    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(240, 42, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#7c3aed"; ctx.beginPath(); ctx.moveTo(0, 58); ctx.lineTo(200, 40); ctx.stroke();
+    return hashString(cv.toDataURL());
+  } catch (e) { return null; }
+}
+
+function webglInfo() {
+  try {
+    var cv = document.createElement("canvas");
+    var gl = cv.getContext("webgl") || cv.getContext("experimental-webgl");
+    if (!gl) return null;
+    var ext = gl.getExtension("WEBGL_debug_renderer_info");
+    var vendor = ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
+    var renderer = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    return { vendor: vendor ? String(vendor) : null, renderer: renderer ? String(renderer) : null, unmasked: !!ext };
+  } catch (e) { return null; }
+}
+
+var FONT_LIST = ["Arial", "Arial Black", "Comic Sans MS", "Courier New", "Georgia", "Helvetica",
+  "Impact", "Lucida Console", "Palatino Linotype", "Segoe UI", "Tahoma", "Times New Roman",
+  "Trebuchet MS", "Verdana", "Roboto", "Noto Sans", "Noto Sans Bengali", "Hind Siliguri",
+  "SolaimanLipi", "Kalpurush", "Ubuntu", "DejaVu Sans", "Liberation Sans", "Menlo", "Consolas"];
+function detectFonts() {
+  try {
+    var cv = document.createElement("canvas");
+    var ctx = cv.getContext("2d");
+    if (!ctx) return null;
+    var test = "mmmmmmmmmmlliWW12345বাংলা";
+    var bases = ["monospace", "sans-serif", "serif"];
+    var baseWidths = {};
+    bases.forEach(function (b) { ctx.font = "72px " + b; baseWidths[b] = ctx.measureText(test).width; });
+    var found = [];
+    FONT_LIST.forEach(function (f) {
+      for (var i = 0; i < bases.length; i++) {
+        ctx.font = "72px '" + f + "'," + bases[i];
+        if (ctx.measureText(test).width !== baseWidths[bases[i]]) { found.push(f); break; }
+      }
+    });
+    return found;
+  } catch (e) { return null; }
+}
+
+function permState(name) {
+  if (!navigator.permissions || !navigator.permissions.query) return Promise.resolve(null);
+  return navigator.permissions.query({ name: name })
+    .then(function (r) { return r && r.state ? r.state : null; })
+    .catch(function () { return null; });   /* unsupported name in this browser — never requested */
+}
+
+/* ---------- collect ---------- */
+function collect() {
+  var items = [];
+  function add(group, key, bn, en, value, whyBn, whyEn, opts) {
+    opts = opts || {};
+    items.push({ group: group, key: key, label: { bn: bn, en: en },
+      value: (value === undefined || value === null || value === "") ? null : String(value),
+      why: { bn: whyBn, en: whyEn }, mono: !!opts.mono, pill: opts.pill || null });
+  }
+  var nav = navigator, scr = window.screen || {};
+
+  /* device */
+  add("device", "ua", "ইউজার এজেন্ট (User Agent)", "User agent", nav.userAgent || null,
+    "ব্রাউজার প্রতিটি ওয়েবসাইটকে নিজের পরিচয় হিসেবে এই লেখাটা পাঠায় — এতে ব্রাউজার, সংস্করণ ও অপারেটিং সিস্টেমের ইঙ্গিত থাকে। ঝুঁকি: একা এটি দিয়ে চেনা কঠিন, কিন্তু অন্য তথ্যের সাথে মিলিয়ে প্রোফাইল তৈরি হয়।",
+    "Your browser sends this string to every website as its introduction — it hints at browser, version and operating system. Risk: weak alone, but combined with other signals it builds a profile.", { mono: true });
+  var platform = null;
+  if (nav.userAgentData && nav.userAgentData.platform) {
+    platform = nav.userAgentData.platform + (nav.userAgentData.mobile ? " (mobile)" : " (desktop)");
+    if (nav.userAgentData.brands && nav.userAgentData.brands.length) {
+      platform += " · " + nav.userAgentData.brands.map(function (b) { return b.brand + " " + b.version; }).join(", ");
+    }
+  } else if (nav.platform) { platform = nav.platform; }
+  add("device", "platform", "ডিভাইস / প্ল্যাটফর্ম", "Device / platform", platform,
+    "ব্রাউজার জাভাস্ক্রিপ্টের মাধ্যমে প্ল্যাটফর্মের নাম জানিয়ে দেয়, যাতে সাইট ঠিকমতো সাজতে পারে। ঝুঁকি: ডিভাইসের ধরন জানা থাকলে ট্র্যাকিং প্রোফাইল আরও নিখুঁত হয়।",
+    "The browser exposes the platform name to JavaScript so sites can adapt. Risk: knowing your device type makes a tracking profile more precise.");
+  add("device", "vendor", "ব্রাউজার ভেন্ডর", "Browser vendor", nav.vendor || null,
+    "কোন কোম্পানির ব্রাউজার ব্যবহার করছেন তা জানা যায়। ঝুঁকি: ছোট তথ্য, তবে সমন্বয়ে কাজে লাগে।",
+    "Reveals whose browser you use. Risk: a small signal, useful in combination.");
+
+  /* display */
+  var screenSize = (scr.width && scr.height) ? scr.width + " × " + scr.height + " px" : null;
+  if (screenSize && scr.availWidth && scr.availHeight) screenSize += " (ব্যবহারযোগ্য / usable: " + scr.availWidth + " × " + scr.availHeight + ")";
+  add("display", "screen", "স্ক্রিনের আকার", "Screen size", screenSize,
+    "সাইট ঠিকমতো সাজানোর জন্য স্ক্রিনের মাপ পড়া যায়। ঝুঁকি: অস্বাভাবিক স্ক্রিন মাপ হলে আপনি ভিড়ের মধ্যে আলাদা হয়ে যান।",
+    "Screen dimensions are readable so sites can lay out correctly. Risk: an unusual screen size makes you stand out from the crowd.");
+  add("display", "colorDepth", "রঙের গভীরতা (Color depth)", "Color depth",
+    scr.colorDepth ? scr.colorDepth + "-bit" : null,
+    "ডিসপ্লে কত রঙ দেখাতে পারে তা জানা যায়। ঝুঁকি: বেশিরভাগের একই হয়, তবু ফিঙ্গারপ্রিন্টের একটা অংশ।",
+    "How many colours your display can show. Risk: the same for most people, still one piece of the fingerprint.");
+  add("display", "dpr", "পিক্সেল রেশিও (Device pixel ratio)", "Device pixel ratio",
+    window.devicePixelRatio ? String(window.devicePixelRatio) : null,
+    "ঝাপসা-মুক্ত ছবির জন্য ব্রাউজার এটি জানায়। ঝুঁকি: ডিভাইস মডেল আন্দাজ করতে সাহায্য করে।",
+    "Exposed so images stay sharp. Risk: helps guess your exact device model.");
+  var orient = null;
+  try { orient = (window.screen && screen.orientation && screen.orientation.type) || null; } catch (e) {}
+  add("display", "orientation", "স্ক্রিনের দিক (Orientation)", "Screen orientation", orient,
+    "ফোন সোজা না আড়াআড়ি ধরা আছে তা সাইট জানতে পারে। ঝুঁকি: কম, তবে লাইভ আচরণের ইঙ্গিত দেয়।",
+    "Sites can tell whether you hold the phone upright or sideways. Risk: low, but it hints at live behaviour.");
+
+  /* locale */
+  add("locale", "language", "প্রধান ভাষা", "Main language", nav.language || null,
+    "ব্রাউজার আপনার পছন্দের ভাষা সাইটকে জানায় যাতে সেই ভাষায় পেজ দেখানো যায়। ঝুঁকি: ভাষা + টাইমজোন মিলিয়ে আপনার অঞ্চল আন্দাজ করা যায়।",
+    "Your browser tells sites your preferred language so pages can be shown in it. Risk: language plus timezone can reveal your region.");
+  add("locale", "languages", "সব ভাষার তালিকা", "All languages",
+    (nav.languages && nav.languages.length) ? nav.languages.join(", ") : null,
+    "পছন্দের সব ভাষার ক্রমও পড়া যায়। ঝুঁকি: এই ক্রম অনেকের ক্ষেত্রে আলাদা হয়, তাই শনাক্তকরণে কাজে লাগে।",
+    "The full ordered list of your preferred languages is readable too. Risk: that order differs between people, which helps identification.");
+  var tz = null;
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch (e) {}
+  add("locale", "timezone", "টাইমজোন", "Timezone", tz,
+    "সঠিক সময় দেখানোর জন্য ব্রাউজার টাইমজোন জানায়। ঝুঁকি: VPN দিয়ে IP লুকালেও টাইমজোন আপনার আসল অঞ্চল ফাঁস করে দিতে পারে।",
+    "Exposed so sites can show correct times. Risk: even with a VPN hiding your IP, the timezone can give away your real region.");
+  var offsetMin = -new Date().getTimezoneOffset();
+  var sign = offsetMin >= 0 ? "+" : "−";
+  var absOff = Math.abs(offsetMin);
+  add("locale", "tzOffset", "UTC থেকে সময়ের পার্থক্য", "UTC offset",
+    "UTC" + sign + Math.floor(absOff / 60) + ":" + ("0" + (absOff % 60)).slice(-2),
+    "টাইমজোনের মতোই এটি আপনার অঞ্চলের ইঙ্গিত দেয়। ঝুঁকি: অবস্থান আন্দাজে ব্যবহৃত হয়।",
+    "Like the timezone, this hints at your region. Risk: used to guess location.");
+
+  /* hardware */
+  add("hardware", "cores", "CPU কোর (Hardware concurrency)", "CPU cores (hardware concurrency)",
+    nav.hardwareConcurrency ? String(nav.hardwareConcurrency) : null,
+    "কাজ ভাগ করে দ্রুত করার জন্য ব্রাউজার প্রসেসর কোরের সংখ্যা জানায়। ঝুঁকি: ডিভাইসের শক্তি/মডেল আন্দাজ করা যায়।",
+    "Exposed so sites can split work across cores. Risk: reveals roughly how powerful your device is.");
+  add("hardware", "memory", "ডিভাইস মেমরি (আনুমানিক)", "Device memory (approx.)",
+    nav.deviceMemory ? "≈ " + nav.deviceMemory + " GB" : null,
+    "কিছু ব্রাউজার (মূলত Chrome) আনুমানিক RAM জানায়। ঝুঁকি: ডিভাইস মডেল শনাক্তে আরেকটা সূত্র। সব ব্রাউজারে এটি থাকে না।",
+    "Some browsers (mainly Chrome) report approximate RAM. Risk: another clue to your device model. Not present in every browser.");
+  var touch = ("ontouchstart" in window) || (nav.maxTouchPoints > 0);
+  add("hardware", "touch", "টাচ সাপোর্ট / সর্বোচ্চ টাচ পয়েন্ট", "Touch support / max touch points",
+    (typeof nav.maxTouchPoints === "number")
+      ? (touch ? "হ্যাঁ / Yes" : "না / No") + " · maxTouchPoints: " + nav.maxTouchPoints : null,
+    "সাইট বুঝতে পারে আপনি টাচস্ক্রিন ব্যবহার করছেন কিনা। ঝুঁকি: ফোন/ট্যাবলেট/কম্পিউটার আলাদা করতে সাহায্য করে।",
+    "Sites can tell whether you use a touchscreen. Risk: helps separate phones, tablets and computers.");
+
+  /* graphics */
+  var canvasHash = canvasFingerprint();
+  add("graphics", "canvas", "ক্যানভাস ফিঙ্গারপ্রিন্ট হ্যাশ", "Canvas fingerprint hash", canvasHash,
+    "সাইট অদৃশ্যভাবে একটি ছবি/লেখা এঁকে তার পিক্সেল পড়তে পারে। গ্রাফিক্স চিপ ও ড্রাইভারভেদে ছবিটা সূক্ষ্মভাবে বদলায় — তাই হ্যাশটা প্রায়ই ডিভাইসভেদে আলাদা হয়। ঝুঁকি: এটি সবচেয়ে শক্তিশালী ট্র্যাকিং পদ্ধতিগুলোর একটি; কুকি মুছলেও এটি থেকে যায়।",
+    "A site can secretly draw a picture/text and read its pixels. The result varies subtly with graphics chip and driver, so the hash often differs per device. Risk: one of the strongest tracking methods — it survives cookie deletion.", { mono: true });
+  var gl = webglInfo();
+  add("graphics", "webglVendor", "WebGL ভেন্ডর", "WebGL vendor", gl ? gl.vendor : null,
+    "3D গ্রাফিক্সের জন্য ব্রাউজার গ্রাফিক্স চিপের নির্মাতা জানিয়ে দেয়। ঝুঁকি: হার্ডওয়্যার শনাক্তকরণের শক্ত সূত্র।",
+    "For 3D graphics the browser reveals the graphics chip maker. Risk: a strong hardware identifier.");
+  add("graphics", "webglRenderer", "WebGL রেন্ডারার (GPU)", "WebGL renderer (GPU)", gl ? gl.renderer : null,
+    "অনেক ব্রাউজারে GPU-র মডেল পর্যন্ত পড়া যায়। ঝুঁকি: নির্দিষ্ট GPU মডেল + অন্য তথ্য মিলিয়ে আপনাকে আলাদা করা সহজ হয়।",
+    "In many browsers even the GPU model is readable. Risk: a specific GPU model plus other signals makes you easy to single out.", { mono: true });
+  var fonts = detectFonts();
+  add("graphics", "fonts", "শনাক্ত করা ফন্ট (আনুমানিক)", "Detected fonts (estimate)",
+    fonts ? (fonts.length + " / " + FONT_LIST.length + (fonts.length ? " — " + fonts.join(", ") : "")) : null,
+    "লেখার প্রস্থ মেপে সাইট আন্দাজ করতে পারে আপনার ডিভাইসে কোন ফন্ট আছে। ঝুঁকি: ফন্টের সমন্বয় অনেকের ক্ষেত্রে অনন্য হয়। এটি একটি ছোট তালিকা দিয়ে আনুমানিক পরীক্ষা মাত্র।",
+    "By measuring text width, sites can guess which fonts your device has. Risk: your font combination is often unique. This is only an estimate using a small list.");
+
+  /* network & battery — battery filled in async below */
+  var conn = nav.connection || nav.mozConnection || nav.webkitConnection || null;
+  add("network", "online", "অনলাইন অবস্থা", "Online status",
+    nav.onLine ? "অনলাইন / Online" : "অফলাইন / Offline",
+    "ব্রাউজার জানায় আপনি এখন ইন্টারনেটে আছেন কিনা। ঝুঁকি: কম, তবে আচরণ পর্যবেক্ষণে লাগে।",
+    "The browser reports whether you are currently online. Risk: low, but useful for behaviour monitoring.",
+    { pill: nav.onLine ? "ok" : "warn" });
+  add("network", "connType", "নেটওয়ার্কের ধরন", "Connection type",
+    conn ? (conn.effectiveType ? conn.effectiveType.toUpperCase() : (conn.type || null)) : null,
+    "কিছু ব্রাউজার (মূলত Chrome/Android) নেটওয়ার্কের গতি/ধরন জানায়। ঝুঁকি: আপনি Wi-Fi না মোবাইল ডেটায় আছেন তা আন্দাজ করা যায়। সব ব্রাউজারে থাকে না।",
+    "Some browsers (mainly Chrome/Android) report network type/speed. Risk: sites can guess Wi-Fi vs mobile data. Not in every browser.");
+  add("network", "downlink", "ডাউনলিংক গতি (আনুমানিক)", "Downlink speed (approx.)",
+    (conn && typeof conn.downlink === "number") ? "≈ " + conn.downlink + " Mbps" +
+      (typeof conn.rtt === "number" ? " · RTT ≈ " + conn.rtt + " ms" : "") +
+      (conn.saveData ? " · Data Saver: ON" : "") : null,
+    "আনুমানিক ইন্টারনেট গতি পড়া যায়। ঝুঁকি: নেটওয়ার্ক প্রোফাইল তৈরিতে সাহায্য করে।",
+    "Approximate connection speed is readable. Risk: helps build a network profile.");
+
+  /* privacy */
+  add("privacy", "cookies", "কুকি চালু আছে কিনা", "Cookies enabled",
+    nav.cookieEnabled ? "হ্যাঁ / Yes" : "না / No",
+    "কুকি চালু থাকলে সাইট আপনার ব্রাউজারে ছোট তথ্য রেখে পরের বার চিনতে পারে। ঝুঁকি: এটাই ক্লাসিক ট্র্যাকিং; তবে ফিঙ্গারপ্রিন্ট কুকি ছাড়াও কাজ করে।",
+    "With cookies on, sites can store small data in your browser and recognise you next time. Risk: classic tracking — but fingerprinting works even without cookies.",
+    { pill: nav.cookieEnabled ? "warn" : "ok" });
+  var dntRaw = (nav.doNotTrack !== undefined && nav.doNotTrack !== null) ? nav.doNotTrack
+    : (window.doNotTrack !== undefined && window.doNotTrack !== null) ? window.doNotTrack
+    : (nav.msDoNotTrack !== undefined ? nav.msDoNotTrack : null);
+  var dntVal = null, dntPill = null;
+  if (dntRaw === "1" || dntRaw === "yes" || dntRaw === true) { dntVal = "চালু / ON (1)"; dntPill = "ok"; }
+  else if (dntRaw === "0" || dntRaw === "no" || dntRaw === false) { dntVal = "বন্ধ / OFF (0)"; dntPill = "warn"; }
+  else if (dntRaw !== null && dntRaw !== undefined && dntRaw !== "") { dntVal = String(dntRaw); dntPill = "info"; }
+  add("privacy", "dnt", "Do Not Track সিগন্যাল", "Do Not Track signal", dntVal,
+    "এটি ব্রাউজারের পক্ষ থেকে সাইটকে “আমাকে ট্র্যাক করো না” অনুরোধ। ঝুঁকি/সীমা: মানা বাধ্যতামূলক নয় — অনেক সাইট উপেক্ষা করে।",
+    "Your browser asking sites “do not track me”. Limit: honouring it is voluntary — many sites ignore it.", { pill: dntPill });
+  add("privacy", "referrer", "রেফারার (কোথা থেকে এলেন)", "Referrer (where you came from)",
+    document.referrer ? document.referrer : "— (সরাসরি এসেছেন / direct visit, no referrer)",
+    "কোন পেজ থেকে ক্লিক করে এসেছেন তা সাইট জানতে পারে। ঝুঁকি: আপনার ব্রাউজিং পথের ইঙ্গিত ফাঁস হয়।",
+    "Sites can see which page you clicked from. Risk: leaks hints about your browsing path.", { mono: !!document.referrer });
+
+  var facts = {
+    canvas: !!canvasHash, webgl: !!(gl && gl.renderer), webglSpecific: !!(gl && gl.unmasked && gl.renderer),
+    fonts: fonts ? fonts.length : 0, ua: !!nav.userAgent, platform: !!platform,
+    screen: !!screenSize, dpr: window.devicePixelRatio || 1, colorDepth: scr.colorDepth || 0,
+    language: !!nav.language, languages: nav.languages ? nav.languages.length : 0, timezone: !!tz,
+    cores: nav.hardwareConcurrency || 0, memory: !!nav.deviceMemory, touchPoints: nav.maxTouchPoints || 0,
+    battery: false, connection: !!conn, cookies: !!nav.cookieEnabled,
+    dntOn: dntPill === "ok"
+  };
+
+  var batteryPromise = (nav.getBattery)
+    ? nav.getBattery().then(function (b) {
+        facts.battery = true;
+        var v = Math.round(b.level * 100) + "% · " + (b.charging ? "চার্জ হচ্ছে / Charging" : "চার্জ হচ্ছে না / Not charging");
+        return { value: v, pill: b.charging ? "ok" : "info" };
+      }).catch(function () { return null; })
+    : Promise.resolve(null);
+
+  var permNames = [
+    ["notifications", "নোটিফিকেশন অনুমতি", "Notifications permission"],
+    ["geolocation", "লোকেশন অনুমতি", "Location permission"],
+    ["camera", "ক্যামেরা অনুমতি", "Camera permission"],
+    ["microphone", "মাইক্রোফোন অনুমতি", "Microphone permission"]
+  ];
+  var permPromises = permNames.map(function (p) { return permState(p[0]); });
+
+  return Promise.all([batteryPromise].concat(permPromises)).then(function (res) {
+    var bat = res[0];
+    /* insert battery at end of network group (before privacy items) */
+    var batItem = { group: "network", key: "battery",
+      label: { bn: "ব্যাটারির অবস্থা", en: "Battery status" },
+      value: bat ? bat.value : null, mono: false, pill: bat ? bat.pill : null,
+      why: { bn: "কিছু ব্রাউজারে ব্যাটারির শতাংশ ও চার্জের অবস্থা পড়া যায়। ঝুঁকি: ব্যাটারির মাত্রা ধীরে ধীরে বদলায় বলে এটি স্বল্পমেয়াদি শনাক্তকারী হিসেবে ব্যবহৃত হয়েছে। সব ব্রাউজারে থাকে না।",
+             en: "Some browsers expose battery percentage and charging state. Risk: because the level drains slowly it has been used as a short-term identifier. Not available in every browser." } };
+    var firstPrivacy = items.findIndex(function (it) { return it.group === "privacy"; });
+    items.splice(firstPrivacy < 0 ? items.length : firstPrivacy, 0, batItem);
+
+    permNames.forEach(function (p, i) {
+      var state = res[i + 1];
+      var pill = state === "granted" ? "bad" : state === "denied" ? "ok" : state === "prompt" ? "info" : null;
+      var shown = state ? state + (state === "granted" ? " (অনুমতি দেওয়া / allowed)"
+        : state === "denied" ? " (বন্ধ করা / blocked)" : " (জিজ্ঞাসা করবে / will ask)") : null;
+      items.push({ group: "privacy", key: "perm-" + p[0], label: { bn: p[1], en: p[2] },
+        value: shown, mono: false, pill: pill,
+        why: { bn: "সাইট অনুমতি না চেয়েই জানতে পারে আপনি আগে অনুমতি দিয়েছেন, বন্ধ করেছেন, নাকি এখনো জিজ্ঞাসা করা হয়নি। এই অ্যাপ শুধু অবস্থা পড়েছে — কোনো অনুমতি চায়নি। ঝুঁকি: “granted” থাকলে সাইট সরাসরি সেই সুবিধা ব্যবহার করতে পারে।",
+               en: "A site can learn — without asking — whether you previously allowed, blocked, or were never asked. This app only read the state; it never requested any permission. Risk: if it says “granted”, the site can use that feature right away." } });
+    });
+
+    return { items: items, facts: facts, collectedAt: new Date() };
+  });
+}
+
+/* ---------- score (honest estimate, 0–100) ---------- */
+function computeScore(f) {
+  var graphics = (f.canvas ? 12 : 0) + (f.webgl ? (f.webglSpecific ? 13 : 6) : 0) +
+                 Math.min(f.fonts, 10) / 10 * 10;                                   /* max 35 */
+  var device = (f.ua ? 8 : 0) + (f.platform ? 5 : 0) + (f.screen ? 7 : 0) +
+               (f.dpr && f.dpr !== 1 ? 3 : 1.5) + (f.colorDepth >= 24 ? 2 : 1);   /* max 25 */
+  var locale = (f.language ? 5 : 0) + (f.languages > 1 ? 3 : 1) + (f.timezone ? 7 : 0); /* max 15 */
+  var hardware = (f.cores >= 8 ? 7 : f.cores >= 4 ? 5 : f.cores > 0 ? 3 : 0) +
+                 (f.memory ? 5 : 0) + (f.touchPoints > 0 ? 3 : 1);                /* max 15 */
+  var other = (f.battery ? 3 : 0) + (f.connection ? 3 : 0) +
+              (f.cookies ? 2 : 0) + (f.dntOn ? 0.5 : 2);                          /* max 10 */
+  var parts = {
+    graphics: clamp(Math.round(graphics), 0, 35),
+    device: clamp(Math.round(device), 0, 25),
+    locale: clamp(Math.round(locale), 0, 15),
+    hardware: clamp(Math.round(hardware), 0, 15),
+    other: clamp(Math.round(other), 0, 10)
+  };
+  var total = clamp(parts.graphics + parts.device + parts.locale + parts.hardware + parts.other, 0, 100);
+  return { total: total, parts: parts, max: { graphics: 35, device: 25, locale: 15, hardware: 15, other: 10 } };
+}
+
+/* ---------- render ---------- */
+var GROUP_ICONS = { device: "📱", display: "🖥️", locale: "🌍", hardware: "⚙️", graphics: "🎨", network: "📶", privacy: "🔐" };
+var GROUP_ORDER = ["device", "display", "locale", "hardware", "graphics", "network", "privacy"];
+
+function render() {
+  var t = T[lang];
+  document.documentElement.lang = lang;
+  document.getElementById("tagline").textContent = t.tagline;
+  document.getElementById("localNote").innerHTML = t.localNote;
+  document.getElementById("langBtn").textContent = lang === "bn" ? "EN" : "বাংলা";
+  document.getElementById("refreshBtn").textContent = t.refresh;
+  document.getElementById("copyBtn").textContent = t.copy;
+  document.querySelectorAll("[data-nav]").forEach(function (el) {
+    el.textContent = t.nav[el.getAttribute("data-nav")];
+  });
+  document.getElementById("fpTitle").textContent = t.fpTitle;
+  document.getElementById("fpSub").textContent = t.fpSub;
+  document.getElementById("scoreTitle").textContent = t.scoreTitle;
+  document.getElementById("scoreSub").textContent = t.scoreSub;
+  document.getElementById("scoreOutOf").textContent = t.scoreOutOf;
+  document.getElementById("scoreNote").innerHTML = t.scoreNote;
+  document.getElementById("breakdownTitle").textContent = t.breakdownTitle;
+  document.getElementById("breakdownNote").textContent = t.breakdownNote;
+  document.getElementById("guideTitle").textContent = t.guideTitle;
+  document.getElementById("guideSub").textContent = t.guideSub;
+  document.getElementById("aboutTitle").textContent = t.aboutTitle;
+  document.getElementById("aboutText").textContent = t.aboutText;
+  document.getElementById("installTitle").textContent = t.installTitle;
+  document.getElementById("installText").textContent = t.installText;
+  document.getElementById("footerText").textContent = t.footerText;
+  document.getElementById("creditBox").innerHTML =
+    (lang === "bn" ? "ডেভেলপার" : "Developer") + ": <b>Nayon Ahamed</b><br>" +
+    (lang === "bn" ? "ব্র্যান্ড" : "Brand") + ": <b>NayonCodeX</b><br>" +
+    'GitHub: <a href="https://github.com/NayonCodeX" target="_blank" rel="noopener">github.com/NayonCodeX</a><br>' +
+    'Facebook: <a href="https://www.facebook.com/NayonAhamedOfficial" target="_blank" rel="noopener">facebook.com/NayonAhamedOfficial</a>';
+
+  document.getElementById("guideCards").innerHTML = GUIDE.map(function (g) {
+    return '<div class="guide-card"><h3>' + g.icon + " " + esc(g[lang].h) + "</h3>" + g[lang].b + "</div>";
+  }).join("");
+
+  if (!lastData) return;
+  document.getElementById("updatedAt").textContent = t.updated +
+    lastData.collectedAt.toLocaleString(lang === "bn" ? "bn-BD" : "en-GB");
+
+  var html = "";
+  GROUP_ORDER.forEach(function (g) {
+    var groupItems = lastData.items.filter(function (it) { return it.group === g; });
+    if (!groupItems.length) return;
+    html += '<div class="group"><h3><span class="gic">' + GROUP_ICONS[g] + "</span>" + esc(t.groups[g]) + "</h3>";
+    groupItems.forEach(function (it) {
+      var valHtml = it.value === null
+        ? '<div class="value na">⚠️ ' + esc(t.na) + "</div>"
+        : '<div class="value' + (it.mono ? " mono" : "") + '">' + esc(it.value) +
+          (it.pill ? ' <span class="pill ' + it.pill + '">' +
+            (it.pill === "ok" ? "✓" : it.pill === "warn" ? "!" : it.pill === "bad" ? "✕" : "i") + "</span>" : "") +
+          "</div>";
+      html += '<div class="item"><div class="label">' + esc(it.label[lang]) + "</div>" + valHtml +
+              '<div class="why"><b>' + esc(t.whyLabel) + "</b> " + esc(it.why[lang]) + "</div></div>";
+    });
+    html += "</div>";
+  });
+  document.getElementById("fpGroups").innerHTML = html;
+
+  var s = lastData.score;
+  document.getElementById("scoreNum").textContent = s.total;
+  var circumference = 452.4;
+  document.getElementById("scoreArc").style.strokeDashoffset =
+    String(circumference * (1 - s.total / 100));
+  var labelIdx = s.total < 35 ? 0 : s.total < 55 ? 1 : s.total < 75 ? 2 : 3;
+  document.getElementById("scoreLabel").textContent = t.scoreLabels[labelIdx];
+  document.getElementById("scoreBars").innerHTML = Object.keys(s.parts).map(function (k) {
+    var pct = Math.round(s.parts[k] / s.max[k] * 100);
+    return '<div class="bar-row"><div class="bl"><span>' + esc(t.bars[k]) + "</span><span>" +
+      s.parts[k] + " / " + s.max[k] + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+  }).join("");
+}
+
+function buildReport() {
+  var t = T[lang];
+  var lines = [t.reportTitle, t.reportLocal, t.updated + lastData.collectedAt.toLocaleString(), ""];
+  GROUP_ORDER.forEach(function (g) {
+    var groupItems = lastData.items.filter(function (it) { return it.group === g; });
+    if (!groupItems.length) return;
+    lines.push("== " + t.groups[g] + " ==");
+    groupItems.forEach(function (it) {
+      lines.push("• " + it.label[lang] + ": " + (it.value === null ? t.na : it.value));
+    });
+    lines.push("");
+  });
+  lines.push(t.reportScore + lastData.score.total + " / 100");
+  lines.push("— FingerprintLab by Nayon Ahamed (NayonCodeX) · https://nayoncodex.github.io/fingerprintlab/");
+  return lines.join("\n");
+}
+
+var toastTimer = null;
+function toast(msg) {
+  var el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+}
+
+function runCheck() {
+  return collect().then(function (data) {
+    data.score = computeScore(data.facts);
+    lastData = data;
+    render();
+  }).catch(function () {
+    /* collect() handles per-API failures; this is only a last-resort guard */
+    render();
+  });
+}
+
+/* ---------- events ---------- */
+document.querySelectorAll("nav.bottom button").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    document.querySelectorAll("nav.bottom button").forEach(function (b) { b.classList.remove("active"); });
+    btn.classList.add("active");
+    document.querySelectorAll("section.page").forEach(function (p) { p.classList.remove("active"); });
+    document.getElementById("page-" + btn.getAttribute("data-page")).classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+});
+document.getElementById("langBtn").addEventListener("click", function () {
+  lang = lang === "bn" ? "en" : "bn";
+  try { localStorage.setItem("fingerprintlab-lang", lang); } catch (e) {}
+  render();
+});
+document.getElementById("refreshBtn").addEventListener("click", function () { runCheck(); });
+document.getElementById("copyBtn").addEventListener("click", function () {
+  if (!lastData) return;
+  var text = buildReport();
+  function fallback() {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      toast(ok ? T[lang].copied : T[lang].copyFail);
+    } catch (e) { toast(T[lang].copyFail); }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { toast(T[lang].copied); }, fallback);
+  } else { fallback(); }
+});
+window.addEventListener("online", runCheck);
+window.addEventListener("offline", runCheck);
+
+render();
+runCheck();
+
+/* ---------- service worker: self-updating, network-first ---------- */
+if ("serviceWorker" in navigator) {
+  var hadController = !!navigator.serviceWorker.controller;  /* skip reload on first install */
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (!hadController) return;
+    try {
+      if (sessionStorage.getItem("fingerprintlab-reloaded")) return;
+      sessionStorage.setItem("fingerprintlab-reloaded", "1");
+    } catch (e) {}
+    window.location.reload();
+  });
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").then(function (reg) {
+      function checkUpdate() { reg.update().catch(function () {}); }
+      checkUpdate();                                   /* on load */
+      setInterval(checkUpdate, 30 * 60 * 1000);        /* every 30 minutes */
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") checkUpdate();  /* on foreground */
+      });
+    }).catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
